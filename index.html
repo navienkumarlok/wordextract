@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quote Extractor</title>
+    <style>
+        body { font-family: monospace; padding: 20px; background: #222; color: #fff; }
+        textarea { width: 100%; height: 200px; background: #333; color: #0f0; border: 1px solid #555; padding: 10px; }
+        button { padding: 10px 20px; margin: 10px 0; cursor: pointer; background: #007bff; color: white; border: none; font-size: 16px; }
+        #output { white-space: pre; border: 1px solid #444; padding: 10px; background: #111; min-height: 100px; }
+        .controls { margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+    <h2>Paste Code Here:</h2>
+    <textarea id="inputCode" placeholder="Paste your HTML/JSON/Script here..."></textarea>
+    
+    <div class="controls">
+        <button onclick="extractWords()">Extract Strings</button>
+        <button onclick="extractWithParam()">Extract + Add '=zwrtx'</button>
+    </div>
+
+    <h2>Output (List):</h2>
+    <textarea id="outputResult" placeholder="Results will appear here..."></textarea>
+
+    <script>
+        function extractWords() {
+            processText(false);
+        }
+
+        function extractWithParam() {
+            processText(true);
+        }
+
+        function processText(addParam) {
+            const input = document.getElementById('inputCode').value;
+            
+            // Regex explanation:
+            // ("|')       -> Match a double or single quote (Group 1)
+            // (           -> Start Group 2 (The content)
+            //   (?:       -> Non-capturing group
+            //     [^\\\1] -> Any character that is NOT the quote type and NOT a backslash
+            //     |       -> OR
+            //     \\.     -> A backslash followed by any char (handles escaped quotes like \")
+            //   )*?       -> Repeat zero or more times, non-greedy
+            // )           -> End Group 2
+            // \1          -> Match the same quote type as Group 1
+            const regex = /("|')((?:[^\\\1]|\\.)*?)\1/g;
+            
+            let matches = [];
+            let match;
+
+            while ((match = regex.exec(input)) !== null) {
+                // match[2] is the content inside the quotes
+                let word = match[2];
+                if(addParam) {
+                    // Check if URL already has ?, otherwise add ? or &
+                    if (word.includes('?') && (word.includes('http') || word.includes('/'))) {
+                        word += '&embed=zwrtx';
+                    } else if (word.includes('http') || word.includes('/')) {
+                        word += '?embed=zwrtx';
+                    } else {
+                        word += '=zwrtx';
+                    }
+                }
+                matches.push(word);
+            }
+
+            // Output joined by newlines
+            document.getElementById('outputResult').value = matches.join('\n');
+        }
+    </script>
+</body>
+</html>
